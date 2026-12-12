@@ -1,0 +1,19 @@
+@model SIMS.Application.DTOs.SectionEditDto
+@{ var creating = Model.Id == Guid.Empty; ViewData["Title"] = creating ? "Tạo lớp học phần" : "Chỉnh sửa lớp học phần"; }
+<div class="page-heading"><div><h1>@ViewData["Title"]</h1><p>Phân công giảng viên, học kỳ và số lượng sinh viên cho từng lớp.</p></div></div>
+<div class="card"><div class="card-body">
+<form asp-action="@(creating ? "Create" : "Edit")" asp-route-id="@(creating ? (Guid?)null : Model.Id)" method="post">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <input asp-for="Id" type="hidden" />
+    <div class="row g-4">
+        <div class="col-md-6"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" placeholder="Ví dụ: PRN211-01" maxlength="50" /><span asp-validation-for="Code" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control" min="1" max="1000" /><span asp-validation-for="Capacity" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="CourseId" class="form-label"></label><select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select" disabled="@(!creating)"><option value="">Chọn môn học</option></select>@if (!creating) { <input asp-for="CourseId" type="hidden" /> }</div>
+        <div class="col-md-6"><label asp-for="SemesterId" class="form-label"></label><select asp-for="SemesterId" asp-items="ViewBag.Semesters" class="form-select" disabled="@(!creating)"><option value="">Chọn học kỳ</option></select>@if (!creating) { <input asp-for="SemesterId" type="hidden" /> }</div>
+        <div class="col-md-6"><label asp-for="FacultyId" class="form-label"></label><select asp-for="FacultyId" asp-items="ViewBag.Faculties" class="form-select"><option value="">Chưa phân công</option></select></div>
+        <div class="col-md-6 d-flex align-items-center"><div class="form-check form-switch"><input asp-for="IsOpen" class="form-check-input" /><label asp-for="IsOpen" class="form-check-label"></label><div class="small text-muted">Sinh viên chỉ đăng ký khi học kỳ hoạt động và đã có giảng viên.</div></div></div>
+    </div>
+    @if (!creating) { <p class="small text-muted mt-3">Môn học và học kỳ được giữ cố định. Để thay đổi, hãy tạo lớp mới.</p> }
+    <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Lưu lớp học phần</button><a asp-action="Index" class="btn btn-outline-secondary">Hủy</a></div>
+</form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

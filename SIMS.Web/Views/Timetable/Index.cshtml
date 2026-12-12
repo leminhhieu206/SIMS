@@ -1,0 +1,52 @@
+@model SIMS.Application.DTOs.TimetableDto
+@using SIMS.Domain.Scheduling
+@{
+    ViewData["Title"] = "Thời khóa biểu";
+    var today = (DateTime)ViewBag.Today;
+    var admin = User.IsInRole("Administrator");
+}
+<div class="page-heading">
+    <div><h1>Thời khóa biểu</h1><p>@(admin ? "Lịch học toàn trường" : User.IsInRole("Faculty") ? "Lịch giảng dạy của bạn" : "Lịch các lớp bạn đã đăng ký") · Giờ Việt Nam (UTC+7)</p></div>
+    @if (admin) { <a asp-controller="CourseSections" asp-action="Index" class="btn btn-primary"><i class="bi bi-calendar-plus me-2"></i>Xếp lịch lớp</a> }
+</div>
+<div class="card timetable-toolbar">
+    <div><strong>@Model.WeekStart.ToString("dd/MM/yyyy") – @Model.WeekStart.AddDays(6).ToString("dd/MM/yyyy")</strong><small class="text-muted d-block">@Model.Entries.Count buổi học trong tuần</small></div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-week="@Model.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")" aria-label="Tuần trước"><i class="bi bi-chevron-left"></i></a>
+        <a class="btn btn-sm btn-outline-primary" asp-action="Index">Tuần này</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-week="@Model.WeekStart.AddDays(7).ToString("yyyy-MM-dd")" aria-label="Tuần sau"><i class="bi bi-chevron-right"></i></a>
+        <form method="get" class="d-flex gap-2 align-items-center"><label for="week-date" class="visually-hidden">Chọn ngày trong tuần muốn xem</label><input class="form-control" id="week-date" type="date" name="week" value="@Model.WeekStart.ToString("yyyy-MM-dd")" min="2000-01-03" max="2100-12-26" /><button class="btn btn-sm btn-outline-secondary" type="submit">Xem</button></form>
+    </div>
+</div>
+@if (Model.UnscheduledSections.Count > 0)
+{
+    <div class="alert alert-warning"><strong>@Model.UnscheduledSections.Count lớp chưa có lịch trong học kỳ đang xem:</strong>
+    @foreach (var item in Model.UnscheduledSections) {
+        @if(admin){ <a asp-controller="CourseSections" asp-action="Schedule" asp-route-id="@item.Id" class="d-block">@item.Name · Xếp lịch</a> }
+        else { <span class="d-block">@item.Name</span> }
+    }
+    </div>
+}
+<div class="timetable-scroll"><div class="timetable-week">
+@for (var day = 0; day < 7; day++)
+{
+    var date = Model.WeekStart.AddDays(day);
+    var entries = Model.Entries.Where(e => e.Date == date).ToList();
+    <section class="timetable-day @(date == today ? "is-today" : "")" aria-label="@ScheduleRules.DayName(day + 1) @date.ToString("dd/MM")">
+        <header><span>@ScheduleRules.DayName(day + 1)</span><strong>@date.ToString("dd/MM")</strong>@if(date == today){<small>Hôm nay</small>}</header>
+        <div class="timetable-events">
+        @foreach (var entry in entries)
+        {
+            <article class="timetable-event">
+                <div class="event-time"><i class="bi bi-clock me-1" aria-hidden="true"></i>@ScheduleRules.Time(entry.StartMinute)–@ScheduleRules.Time(entry.EndMinute)</div>
+                <h2>@entry.CourseTitle</h2><span class="event-code">@entry.SectionCode</span>
+                <p><i class="bi bi-geo-alt" aria-hidden="true"></i> @entry.Room</p><p><i class="bi bi-person" aria-hidden="true"></i> @entry.FacultyName</p>
+                <small>@entry.SemesterName</small>
+                @if(admin){<a asp-controller="CourseSections" asp-action="Schedule" asp-route-id="@entry.SectionId" class="event-link">Chỉnh lịch <i class="bi bi-arrow-right"></i></a>}
+            </article>
+        }
+        @if(entries.Count == 0){<p class="day-empty">Không có lịch học</p>}
+        </div>
+    </section>
+}
+</div></div>

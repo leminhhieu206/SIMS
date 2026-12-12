@@ -1,0 +1,46 @@
+@model SIMS.Application.DTOs.SectionScheduleDto
+@using SIMS.Application.DTOs
+@{ var item = (SectionDto)ViewBag.Section; ViewData["Title"] = "Xếp lịch · " + item.Code; }
+<div class="page-heading">
+    <div><h1>Xếp lịch học</h1><p>@item.Code · @item.CourseTitle · @item.SemesterName</p></div>
+    <a asp-controller="Timetable" asp-action="Index" class="btn btn-outline-primary"><i class="bi bi-calendar-week me-2"></i>Xem lịch tuần</a>
+</div>
+<partial name="_SectionAlerts" />
+<div class="card"><div class="card-body">
+    <p class="text-muted">Lịch lặp hằng tuần trong thời gian học kỳ, theo giờ Việt Nam. Có thể thêm nhiều buổi cho một lớp.</p>
+    <form asp-action="Schedule" asp-route-id="@Model.SectionId" method="post" id="schedule-form">
+        <input asp-for="SectionId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div id="meeting-rows">
+        @for (var i = 0; i < Model.Meetings.Count; i++)
+        {
+            <div class="meeting-row">
+                <div><label class="form-label" for="day-@i">Thứ</label><select class="form-select" id="day-@i" name="Meetings[@i].DayOfWeek" data-field="DayOfWeek" aria-label="Thứ trong tuần">
+                    @for (var day = 1; day <= 7; day++) { <option value="@day" selected="@(Model.Meetings[i].DayOfWeek == day)">@SIMS.Domain.Scheduling.ScheduleRules.DayName(day)</option> }
+                </select></div>
+                <div><label class="form-label" for="start-@i">Bắt đầu</label><input class="form-control" id="start-@i" name="Meetings[@i].StartTime" data-field="StartTime" type="time" value="@Model.Meetings[i].StartTime" required aria-label="Giờ bắt đầu" /></div>
+                <div><label class="form-label" for="end-@i">Kết thúc</label><input class="form-control" id="end-@i" name="Meetings[@i].EndTime" data-field="EndTime" type="time" value="@Model.Meetings[i].EndTime" required aria-label="Giờ kết thúc" /></div>
+                <div><label class="form-label" for="room-@i">Phòng học</label><input class="form-control" id="room-@i" name="Meetings[@i].Room" data-field="Room" value="@Model.Meetings[i].Room" maxlength="50" placeholder="Ví dụ: A-201" required aria-label="Phòng học" /></div>
+                <button class="btn btn-outline-danger" type="button" data-remove-meeting aria-label="Xóa buổi học"><i class="bi bi-trash"></i></button>
+            </div>
+        }
+        </div>
+        <p class="text-muted small" id="meeting-empty">Nếu không có buổi nào, lớp được đánh dấu chưa xếp lịch.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <button class="btn btn-outline-primary" type="button" id="add-meeting"><i class="bi bi-plus-lg me-2"></i>Thêm buổi học</button>
+            <button class="btn btn-primary" type="submit">Lưu thời khóa biểu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+        <p class="small text-muted mt-3 mb-0" id="meeting-count" aria-live="polite"></p>
+    </form>
+</div></div>
+<template id="meeting-template">
+    <div class="meeting-row">
+        <div><label class="form-label">Thứ</label><select class="form-select" data-field="DayOfWeek" aria-label="Thứ trong tuần">@for(var day=1;day<=7;day++){<option value="@day">@SIMS.Domain.Scheduling.ScheduleRules.DayName(day)</option>}</select></div>
+        <div><label class="form-label">Bắt đầu</label><input class="form-control" data-field="StartTime" type="time" value="08:00" required aria-label="Giờ bắt đầu" /></div>
+        <div><label class="form-label">Kết thúc</label><input class="form-control" data-field="EndTime" type="time" value="10:00" required aria-label="Giờ kết thúc" /></div>
+        <div><label class="form-label">Phòng học</label><input class="form-control" data-field="Room" maxlength="50" placeholder="Ví dụ: A-201" required aria-label="Phòng học" /></div>
+        <button class="btn btn-outline-danger" type="button" data-remove-meeting aria-label="Xóa buổi học"><i class="bi bi-trash"></i></button>
+    </div>
+</template>
+@section Scripts { <script src="~/js/schedule.js" asp-append-version="true"></script> }

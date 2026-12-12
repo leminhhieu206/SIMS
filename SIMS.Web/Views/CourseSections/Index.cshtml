@@ -1,0 +1,16 @@
+@model List<SIMS.Application.DTOs.SectionDto>
+@{ ViewData["Title"] = "Lớp học phần"; }
+<div class="page-heading"><div><h1>Lớp học phần</h1><p>Quản lý lớp theo môn học, học kỳ và giảng viên phụ trách.</p></div><a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Tạo lớp học phần</a></div>
+<partial name="_SectionAlerts" />
+<div class="card"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Mã lớp / Môn học</th><th>Học kỳ</th><th>Giảng viên</th><th>Sĩ số</th><th>Đăng ký</th><th class="text-end">Thao tác</th></tr></thead><tbody>
+@foreach(var item in Model) {
+<tr><td><strong>@item.Code</strong><div class="small text-muted">@(item.Meetings.Count == 0 ? "Chưa xếp lịch" : string.Join("; ", item.Meetings.Select(m => m.Summary)))</div><div class="small text-muted">@item.CourseCode · @item.CourseTitle</div></td><td>@item.SemesterName</td><td>@item.FacultyName</td><td><strong>@item.EnrolledCount</strong> / @item.Capacity</td><td><span class="badge @(item.IsOpen && item.SemesterActive ? "bg-success" : "bg-secondary")">@(item.IsOpen && item.SemesterActive ? "Đang mở" : "Đã đóng")</span></td><td class="text-end text-nowrap">
+<a asp-controller="Faculty" asp-action="CourseGrades" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Danh sách & Điểm</a>
+<a asp-action="Assign" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Phân sinh viên</a>
+<a asp-action="Schedule" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Xếp lịch</a>
+<a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+@if(item.EnrolledCount == 0) { <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa lớp học phần chưa có sinh viên này?');"><button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button></form> }
+</td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="6" class="empty-state">Chưa có lớp học phần. Hãy tạo lớp đầu tiên.</td></tr> }
+</tbody></table></div></div>

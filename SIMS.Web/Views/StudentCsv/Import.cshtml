@@ -1,0 +1,37 @@
+@model SIMS.Web.Services.ImportPreview
+@{ ViewData["Title"] = "Nhập vào danh sách sinh viên"; }
+<div class="container-fluid px-4 py-4">
+<a asp-action="Index" asp-route-key="@Model.Key" asp-route-q="@Model.Query">← Xử lý CSV</a>
+<h1 class="h3 mt-3">@ViewData["Title"]</h1>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (Model.Query.Length > 0) { <p>Đang lọc theo <strong>@Model.Query</strong>.</p> }
+<p><strong>@Model.Ready / @Model.Total dòng sẵn sàng.</strong> Mỗi sinh viên được lưu vào danh sách chính và nhận một tài khoản Student.</p>
+<form method="post" asp-action="ConfirmImport" class="mb-4">
+    <input type="hidden" name="key" value="@Model.Key" /><input type="hidden" name="q" value="@Model.Query" />
+    <input type="hidden" name="page" value="@Model.Page" /><input type="hidden" name="signature" value="@Model.ReadySignature" />
+    <button class="btn btn-success" name="scope" value="all" disabled="@(Model.Ready == 0)">Xác nhận lưu tất cả @Model.Ready dòng sẵn sàng</button>
+</form>
+<p>Để nhập vài sinh viên, tích từng dòng rồi bấm <strong>Lưu các dòng đã chọn</strong>. Nếu tệp thiếu ngày sinh, điền ngày tại đây hoặc thêm cột DateOfBirth (yyyy-MM-dd) vào CSV.</p>
+<form method="post" asp-action="ConfirmImport">
+<input type="hidden" name="key" value="@Model.Key" /><input type="hidden" name="q" value="@Model.Query" />
+<input type="hidden" name="page" value="@Model.Page" />
+<div class="table-responsive"><table class="table align-middle">
+<thead><tr><th>Chọn</th><th>Mã sinh viên</th><th>Họ tên</th><th>Khoa</th><th>Ngày sinh</th><th>Trạng thái</th></tr></thead><tbody>
+@for (int i = 0; i < Model.Rows.Count; i++)
+{
+    var s = Model.Rows[i];
+    <tr><td><input type="checkbox" name="selected" value="@i" disabled="@(s.Issue != null)" aria-label="Chọn @s.Row.StudentId" /></td>
+    <td>@s.Row.StudentId</td><td>@s.Row.FullName</td><td>@s.Row.Department</td>
+    <td>@if (s.Issue == null) {
+        <input type="date" name="births[@i]" value="@(s.Birth?.ToString("yyyy-MM-dd"))" max="@DateTime.Today.ToString("yyyy-MM-dd")" aria-label="Ngày sinh @s.Row.StudentId" />
+    } else { @s.Row.DateOfBirth }</td>
+    <td>@(s.Issue ?? (s.Birth.HasValue ? "Sẵn sàng" : "Cần bổ sung hoặc sửa ngày sinh"))</td></tr>
+}
+</tbody></table></div>
+<button class="btn btn-primary" name="scope" value="page">Lưu các dòng đã chọn</button>
+</form>
+<nav class="mt-3 d-flex gap-3">
+@if (Model.Page > 1) { <a asp-action="PreviewImport" asp-route-key="@Model.Key" asp-route-q="@Model.Query" asp-route-page="@(Model.Page - 1)">Trước</a> }
+<span>Trang @Model.Page / @Model.Pages</span>
+@if (Model.Page < Model.Pages) { <a asp-action="PreviewImport" asp-route-key="@Model.Key" asp-route-q="@Model.Query" asp-route-page="@(Model.Page + 1)">Sau</a> }
+</nav></div>

@@ -1,0 +1,79 @@
+@model IEnumerable<SIMS.Application.DTOs.StudentDto>
+
+@{
+    ViewData["Title"] = "Quản lý Sinh viên";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-4">
+        <h1 class="text-primary"><i class="bi bi-people-fill"></i> @ViewData["Title"]</h1>
+        <a asp-controller="StudentCsv" asp-action="Index" class="btn btn-outline-primary">Xử lý CSV</a>
+        <a asp-action="ExportCsv" class="btn btn-outline-secondary">Xuất CSV</a>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Thêm Sinh viên mới
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+            @if (TempData["NewStudentEmail"] is string email && TempData["NewStudentPassword"] is string password)
+            {
+                <div>Tài khoản: <strong>@email</strong></div>
+                <div>Mật khẩu ban đầu: <code>@password</code></div>
+                <small>Hãy sao chép mật khẩu để gửi riêng cho sinh viên. Mật khẩu chỉ hiển thị một lần.</small>
+            }
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card mb-4" data-student-directory data-page-size="10">
+        <div class="card-header bg-white pt-4 pb-0">
+            <h5 class="mb-0">Danh sách Sinh viên toàn trường</h5>
+        </div>
+        <div class="table-toolbar">
+<input type="search" class="form-control" data-directory-search placeholder="Tìm theo tên hoặc mã sinh viên..." aria-label="Tìm sinh viên" />
+<select class="form-select" data-directory-department aria-label="Lọc theo khoa"><option value="">Tất cả khoa</option>
+@foreach (var department in Model.Select(s => s.DepartmentName).Distinct().OrderBy(n => n)) { <option value="@department">@department</option> }
+</select></div><div class="card-body pt-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã SV</th>
+                            <th>Họ và Tên</th>
+                            <th>Email (Tài khoản)</th>
+                            <th>Khoa</th>
+                            <th>Ngày sinh</th>
+                            <th class="text-end">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr data-directory-row data-search="@item.StudentId @item.FirstName @item.LastName" data-department="@item.DepartmentName">
+                                <td><span class="badge bg-secondary">@item.StudentId</span></td>
+                                <td class="fw-bold">@item.FirstName @item.LastName</td>
+                                <td><a href="mailto:@item.Email">@item.Email</a></td>
+                                <td>@item.DepartmentName</td>
+                                <td>@item.DateOfBirth.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">
+                                        <i class="bi bi-pencil"></i> Sửa
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa sinh viên này và tài khoản đăng nhập của họ?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    <tr data-directory-empty hidden><td colspan="6" class="empty-state">Không tìm thấy sinh viên phù hợp.</td></tr></tbody>
+                </table>
+            </div>
+<div class="table-summary d-flex justify-content-between align-items-center gap-2"><span data-directory-summary aria-live="polite"></span><div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-directory-prev>Trước</button><button type="button" class="btn btn-sm btn-outline-secondary" data-directory-next>Sau</button></div></div>
+        </div>
+    </div>
+</div>

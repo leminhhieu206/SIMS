@@ -1,0 +1,8 @@
+@model List<SIMS.Application.DTOs.SectionDto>
+@{ ViewData["Title"] = "Lớp phụ trách"; }
+<div class="page-heading"><div><h1>Lớp phụ trách</h1><p>Danh sách sinh viên và bảng điểm riêng cho từng lớp học phần.</p></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Mã lớp</th><th>Môn học</th><th>Học kỳ</th><th>Sĩ số</th><th>Thao tác</th></tr></thead><tbody>
+@foreach(var item in Model) { <tr><td class="fw-semibold">@item.Code</td><td>@item.CourseCode · @item.CourseTitle</td><td>@item.SemesterName</td><td>@item.EnrolledCount / @item.Capacity</td><td><a asp-action="CourseGrades" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Danh sách & Nhập điểm</a></td></tr> }
+@if(Model.Count == 0) { <tr><td colspan="5" class="empty-state">Bạn chưa được phân công lớp học phần nào.</td></tr> }
+</tbody></table></div></div>
+

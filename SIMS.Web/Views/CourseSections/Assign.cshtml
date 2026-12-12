@@ -1,0 +1,41 @@
+@model List<SIMS.Application.DTOs.CourseGradeDto>
+@{
+    var selectedSection = (SIMS.Application.DTOs.SectionDto)ViewBag.Section;
+    ViewData["Title"] = "Phân sinh viên";
+}
+<div class="page-heading">
+    <div>
+        <h1>Phân sinh viên</h1>
+        <p>@selectedSection.Code · @selectedSection.CourseCode — @selectedSection.CourseTitle · @selectedSection.SemesterName</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Về lớp học phần</a>
+</div>
+<partial name="_SectionAlerts" />
+<div class="card p-3 mb-3">
+    <form asp-action="Assign" asp-route-id="@selectedSection.Id" method="post">
+        <label for="studentCode" class="form-label">Mã sinh viên</label>
+        <p class="text-muted small">Khoa đại diện cho chương trình đào tạo. Sinh viên và môn học phải thuộc cùng khoa.</p>
+        <div class="input-group">
+            <input id="studentCode" name="studentCode" class="form-control" required />
+            <button type="submit" class="btn btn-primary">Phân vào lớp</button>
+        </div>
+    </form>
+</div>
+<div class="card p-3">
+    <h2 class="h5">Danh sách sinh viên (@Model.Count / @selectedSection.Capacity)</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Mã sinh viên</th><th>Họ tên</th></tr></thead>
+            <tbody>
+            @foreach (var student in Model)
+            {
+                <tr><td>@student.StudentCode</td><td>@student.StudentName</td></tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="2">Chưa có sinh viên.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

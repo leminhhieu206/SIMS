@@ -1,0 +1,90 @@
+@model SIMS.Web.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan";
+}
+<div class="page-heading">
+    <div><h1>Tổng quan</h1><p>Chào mừng trở lại! Cùng theo dõi hoạt động đào tạo hôm nay.</p></div>
+    @if (User.IsInRole("Administrator"))
+    {
+        <a asp-controller="Students" asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Thêm sinh viên</a>
+    }
+</div>
+@if (User.IsInRole("Administrator"))
+{
+    <div class="stats-grid">
+        @foreach (var stat in new[] { ("Sinh viên", Model.TotalStudents, "people"), ("Môn học", Model.TotalCourses, "book"), ("Giảng viên", Model.TotalFaculties, "person-video3"), ("Lượt đăng ký", Model.TotalEnrollments, "journal-check") })
+        {
+            <div class="card stat-card"><span class="stat-icon"><i class="bi bi-@stat.Item3" aria-hidden="true"></i></span><div><span class="stat-label">@stat.Item1</span><strong class="stat-value">@stat.Item2.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))</strong></div></div>
+        }
+    </div>
+    <div class="dashboard-middle">
+        <section class="card">
+            <div class="panel-heading"><h2 class="panel-title"><i class="bi bi-bar-chart" aria-hidden="true"></i>Sinh viên theo khoa</h2></div>
+            @if (Model.Departments.Count > 0)
+            {
+                var maximum = Math.Max(1, Model.Departments.Max(d => d.Count));
+                <div class="department-chart" role="img" aria-label="Số sinh viên theo khoa: @string.Join(", ", Model.Departments.Select(d => $"{d.Name}: {d.Count}"))">
+                    @foreach (var department in Model.Departments)
+                    {
+                        <div class="chart-column"><div class="chart-bar" style="height:@(Math.Max(12, department.Count * 75 / maximum))%">@department.Count</div><div class="chart-label" title="@department.Name">@department.Name</div></div>
+                    }
+                </div>
+                <div class="chart-caption">Phân bố sinh viên hiện có trong hệ thống</div>
+            }
+            else
+            {
+                <div class="empty-state">Chưa có dữ liệu sinh viên để hiển thị.</div>
+            }
+        </section>
+        <section class="card">
+            <div class="panel-heading"><h2 class="panel-title"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Truy cập nhanh</h2></div>
+            <div class="quick-links">
+                <a class="quick-link" asp-controller="Students" asp-action="Index"><i class="bi bi-people"></i>Quản lý sinh viên<i class="bi bi-chevron-right"></i></a>
+                <a class="quick-link" asp-controller="Courses" asp-action="Index"><i class="bi bi-book"></i>Quản lý môn học<i class="bi bi-chevron-right"></i></a>
+                <a class="quick-link" asp-controller="CourseSections" asp-action="Index"><i class="bi bi-collection"></i>Lớp học phần<i class="bi bi-chevron-right"></i></a>
+            </div>
+        </section>
+    </div>
+    <section class="card" data-student-directory data-page-size="5">
+        <div class="panel-heading"><h2 class="panel-title"><i class="bi bi-people" aria-hidden="true"></i>Danh sách sinh viên</h2><a asp-controller="Students" asp-action="Index" class="small text-decoration-none">Quản lý tất cả <i class="bi bi-arrow-right"></i></a></div>
+        <div class="table-toolbar">
+            <input class="form-control" type="search" data-directory-search placeholder="Tìm theo tên hoặc mã sinh viên..." aria-label="Tìm theo tên hoặc mã sinh viên" />
+            <select class="form-select" data-directory-department aria-label="Lọc theo khoa"><option value="">Tất cả khoa</option>@foreach(var department in Model.Students.Select(s => s.DepartmentName).Distinct().OrderBy(n => n)){<option value="@department">@department</option>}</select>
+        </div>
+        <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th scope="col">Mã sinh viên</th><th scope="col">Họ và tên</th><th scope="col">Khoa</th><th scope="col">Email</th><th scope="col" class="text-end">Thao tác</th></tr></thead><tbody>
+        @foreach(var student in Model.Students)
+        {
+            var name = $"{student.FirstName} {student.LastName}".Trim();
+            <tr data-directory-row data-search="@student.StudentId @name" data-department="@student.DepartmentName">
+                <td class="fw-semibold">@student.StudentId</td><td class="text-nowrap"><span class="student-avatar">@(name.Length > 0 ? name[..1].ToUpperInvariant() : "S")</span>@name</td><td>@student.DepartmentName</td><td>@student.Email</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="Students" asp-action="Edit" asp-route-id="@student.Id" aria-label="Sửa sinh viên @name"><i class="bi bi-pencil-square"></i></a></td>
+            </tr>
+        }
+        <tr data-directory-empty hidden><td colspan="5" class="empty-state">Không tìm thấy sinh viên phù hợp.</td></tr>
+        </tbody></table></div>
+        <div class="table-summary d-flex justify-content-between align-items-center gap-2"><span data-directory-summary aria-live="polite"></span><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-secondary" data-directory-prev type="button">Trước</button><button class="btn btn-sm btn-outline-secondary" data-directory-next type="button">Sau</button></div></div>
+    </section>
+}
+else
+{
+    <section class="card welcome-panel">
+        <span class="stat-icon mb-3"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
+        <h2>Không gian học tập của bạn</h2>
+        <p class="text-muted">Truy cập các chức năng đào tạo từ menu bên trái hoặc các lối tắt bên dưới.</p>
+        <div class="quick-links">
+        @if (User.IsInRole("Student"))
+        {
+            <a class="quick-link" asp-controller="StudentPortal" asp-action="Profile"><i class="bi bi-person-badge"></i>Hồ sơ cá nhân<i class="bi bi-chevron-right"></i></a>
+            <a class="quick-link" asp-controller="StudentPortal" asp-action="Registration"><i class="bi bi-journal-plus"></i>Đăng ký môn học<i class="bi bi-chevron-right"></i></a>
+            <a class="quick-link" asp-controller="StudentPortal" asp-action="MyGrades"><i class="bi bi-bar-chart"></i>Bảng điểm (CPA)<i class="bi bi-chevron-right"></i></a>
+        }
+        else if (User.IsInRole("Faculty"))
+        {
+            <a class="quick-link" asp-controller="Faculty" asp-action="Index"><i class="bi bi-easel"></i>Môn phụ trách & Nhập điểm<i class="bi bi-chevron-right"></i></a>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <a class="btn btn-primary align-self-start" asp-area="Identity" asp-page="/Account/Login">Đăng nhập để tiếp tục <i class="bi bi-arrow-right ms-2"></i></a>
+        }
+        </div>
+    </section>
+}

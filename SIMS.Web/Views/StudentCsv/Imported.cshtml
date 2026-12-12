@@ -1,0 +1,7 @@
+@model IReadOnlyList<SIMS.Web.Services.ImportedAccount>
+@{ ViewData["Title"] = "Đã nhập sinh viên"; }
+<div class="container-fluid px-4 py-4"><h1 class="h3">Đã lưu @Model.Count sinh viên vào danh sách chính</h1>
+<a asp-controller="Students" asp-action="Index" class="btn btn-primary my-2">Mở danh sách sinh viên</a>
+<details><summary>Tài khoản và mật khẩu ban đầu</summary><p>Sao chép thông tin để gửi riêng cho từng sinh viên trước khi rời trang.</p>
+<table class="table"><thead><tr><th>Mã sinh viên</th><th>Tài khoản</th><th>Mật khẩu ban đầu</th></tr></thead>
+<tbody>@foreach (var account in Model) { <tr><td>@account.StudentId</td><td>@account.Email</td><td><code>@account.Password</code></td></tr> }</tbody></table></details></div>

@@ -1,0 +1,69 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Selected(string name, string? page = null) => controller == name && (page == null || action == page) ? "active" : "";
+    var role = User.IsInRole("Administrator") ? "Quản trị viên" : User.IsInRole("Faculty") ? "Giảng viên" : User.IsInRole("Student") ? "Sinh viên" : "Khách";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#16324f" />
+    <title>@ViewData["Title"] - SIMS | BTEC FPT</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Chuyển đến nội dung</a>
+    <aside class="app-sidebar offcanvas-md offcanvas-start" tabindex="-1" id="appSidebar" aria-label="Điều hướng chính">
+        <div class="sidebar-brand">
+            <a asp-controller="Home" asp-action="Index" asp-area="" aria-label="SIMS - Trang chủ"><strong>BTEC <span>FPT</span></strong><small>SIMS / Student Management</small></a>
+            <button type="button" class="btn-close btn-close-white d-md-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Đóng menu"></button>
+        </div>
+        <nav class="sidebar-navigation">
+            <a asp-controller="Home" asp-action="Index" asp-area="" class="sidebar-link @Selected("Home")"><i class="bi bi-house-door" aria-hidden="true"></i> Tổng quan</a>
+            @if (User.IsInRole("Administrator"))
+            {
+                <div class="sidebar-label">QUẢN LÝ ĐÀO TẠO</div>
+                <a asp-controller="Students" asp-action="Index" class="sidebar-link @Selected("Students")"><i class="bi bi-people" aria-hidden="true"></i> Sinh viên</a>
+                <a asp-controller="CourseSections" asp-action="Index" class="sidebar-link @Selected("CourseSections")"><i class="bi bi-collection" aria-hidden="true"></i> Lớp học phần</a>
+                <a asp-controller="Courses" asp-action="Index" class="sidebar-link @Selected("Courses")"><i class="bi bi-book" aria-hidden="true"></i> Môn học</a>
+            }
+            @if (User.IsInRole("Faculty") || User.IsInRole("Administrator"))
+            {
+                <a asp-controller="Faculty" asp-action="Index" class="sidebar-link @Selected("Faculty")"><i class="bi bi-easel" aria-hidden="true"></i> Lớp phụ trách & Điểm</a>
+            }
+            @if (User.IsInRole("Student"))
+            {
+                <div class="sidebar-label">GÓC HỌC TẬP</div>
+                <a asp-controller="StudentPortal" asp-action="Profile" class="sidebar-link @Selected("StudentPortal", "Profile")"><i class="bi bi-person-badge" aria-hidden="true"></i> Hồ sơ cá nhân</a>
+                <a asp-controller="StudentPortal" asp-action="Registration" class="sidebar-link @Selected("StudentPortal", "Registration")"><i class="bi bi-journal-plus" aria-hidden="true"></i> Đăng ký môn học</a>
+                <a asp-controller="StudentPortal" asp-action="MyGrades" class="sidebar-link @Selected("StudentPortal", "MyGrades")"><i class="bi bi-bar-chart" aria-hidden="true"></i> Bảng điểm (CPA)</a>
+            }
+            @if (User.IsInRole("Administrator") || User.IsInRole("Faculty") || User.IsInRole("Student"))
+            {
+                <a asp-controller="Timetable" asp-action="Index" class="sidebar-link @Selected("Timetable")"><i class="bi bi-calendar-week" aria-hidden="true"></i> Thời khóa biểu</a>
+            }
+        </nav>
+        <div class="sidebar-profile"><span class="profile-avatar"><i class="bi bi-person" aria-hidden="true"></i></span><div><strong>@role</strong><small>Hệ thống quản lý sinh viên</small></div></div>
+    </aside>
+    <div class="app-workspace">
+        <header class="app-topbar">
+            <div class="topbar-location">
+                <button class="btn menu-toggle d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Mở menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+                <a asp-controller="Home" asp-action="Index" aria-label="Trang chủ"><i class="bi bi-house-door" aria-hidden="true"></i></a><span class="breadcrumb-divider">/</span><span class="current-page">@ViewData["Title"]</span>
+            </div>
+            <partial name="_LoginPartial" />
+        </header>
+        <main id="main-content" class="main-content" tabindex="-1">@RenderBody()</main>
+        <footer class="app-footer"><span>SIMS · BTEC FPT</span><span>Hệ thống quản lý sinh viên</span></footer>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
